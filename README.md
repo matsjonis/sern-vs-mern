@@ -22,12 +22,12 @@ diagnostic investigation of each stack's weakest operation and a remediation of 
 
 | Experiment | Question | Thesis section |
 |---|---|---|
-| 1 - Baseline | How do the stacks compare out of the box? | 5.1-5.6 |
-| 2 - SERN diagnostics | Why does SERN shed reads under load? | 5.7 |
-| 3 - Tuned configuration | How do both stacks perform after the TCP fix? | 5.8 |
-| 4 - MERN diagnostics | Why do MERN updates fail, and can it be improved? | 5.9 |
-| WAL comparison | Effect of SQLite WAL vs. rollback journal | 5.10 |
-| Bulk insert | Batch-insert throughput | 5.11 |
+| 1 - Baseline | How do the stacks compare out of the box? | 4.1-4.6 |
+| 2 - SERN diagnostics | Why does SERN shed reads under load? | 4.7 |
+| 3 - Tuned configuration | How do both stacks perform after the TCP fix? | 4.8 |
+| 4 - MERN diagnostics | Why do MERN updates fail, and can it be improved? | 4.9 |
+| WAL comparison | Effect of SQLite WAL vs. rollback journal | 4.10 |
+| Bulk insert | Batch-insert throughput | 4.11 |
 
 **Summary.** SERN leads writes, updates, and the mixed workload by several times.
 In the default configuration SERN shed 60-67% of reads at 1,500-3,000 VUs;
@@ -109,7 +109,7 @@ The versions actually used for the reported experiments were:
 
 SQLite is used through Prisma, whose query engine bundles its own SQLite build
 (3.45.0) independent of any system `sqlite3` CLI. Benchmarks were executed on an
-Apple Silicon MacBook Pro; full hardware and OS details are in thesis Section 4.3.
+Apple Silicon MacBook Pro; full hardware and OS details are in thesis Section 3.3.
 
 ---
 
@@ -208,7 +208,7 @@ curl -s "localhost:3002/api/posts?page=1&pageSize=1"   # MERN returns data if Mo
 
 ---
 
-## 7. Experiment 1 - Baseline Performance (thesis 5.1-5.6)
+## 7. Experiment 1 - Baseline Performance (thesis 4.1-4.6)
 
 Default operating-system configuration (`kern.ipc.somaxconn = 128`). Four
 operations (create, read, update, mixed) at 500-3,000 VUs with **6 repetitions**,
@@ -221,7 +221,7 @@ python3 benchmarks/aggregate.py benchmarks/results
 
 ---
 
-## 8. Experiment 2 - SERN Diagnostics (thesis 5.7)
+## 8. Experiment 2 - SERN Diagnostics (thesis 4.7)
 
 Isolates the cause of the SERN read failures by varying the TCP accept-queue
 parameters while holding the database fixed. The nominal effective backlog limit
@@ -239,7 +239,7 @@ both parameters to 4,096 removes the failures. The summaries are written as
 
 ---
 
-## 9. Experiment 3 - Tuned Configuration (thesis 5.8)
+## 9. Experiment 3 - Tuned Configuration (thesis 4.8)
 
 Repeats the full baseline with `kern.ipc.somaxconn` and the listen backlog both
 raised to 4,096 (6 repetitions for scaling, 3 for the breaking-point sweep). Start
@@ -254,7 +254,7 @@ python3 benchmarks/aggregate.py benchmarks/results-tuned
 
 ---
 
-## 10. Experiment 4 - MERN Diagnostics (thesis 5.9)
+## 10. Experiment 4 - MERN Diagnostics (thesis 4.9)
 
 Investigates the MERN update failures and evaluates native alternatives. The MERN
 update route supports three modes via the `UPDATE_MODE` environment variable or the
@@ -287,7 +287,7 @@ than the transaction primitive alone.
 
 ---
 
-## 11. Additional Experiments: WAL and Bulk Insert (thesis 5.10-5.11)
+## 11. Additional Experiments: WAL and Bulk Insert (thesis 4.10-4.11)
 
 ```bash
 # WAL vs rollback journal: results/ holds the WAL-on data (Experiment 1);
@@ -295,7 +295,7 @@ than the transaction primitive alone.
 bash benchmarks/rerun-wal-off.sh                     # -> benchmarks/results-wal-off/
 ```
 
-The bulk-insert comparison (thesis 5.11) uses the `POST /api/posts/batch` endpoint,
+The bulk-insert comparison (thesis 4.11) uses the `POST /api/posts/batch` endpoint,
 which inserts an array of posts in one request. With a server running and valid
 author ids from the seeded data, a single batch call looks like:
 
@@ -328,7 +328,7 @@ curl -X POST localhost:3001/api/posts/batch \
   distributed-deployment behaviour.
 - The read and update workloads target the 500 most-recently-created posts (the
   first page of the seeded set), which concentrates contention; this is a property
-  of the workload and is discussed in thesis Sections 4.8 and 5.9.
+  of the workload and is discussed in thesis Sections 3.8 and 4.9.
 - Diagnostic results that did not match the expected outcome are retained as part
   of the scientific record. Superseded exploratory runs are archived outside this
   repository.
